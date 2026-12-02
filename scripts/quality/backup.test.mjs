@@ -76,3 +76,15 @@ test("rejects impossible calendar dates without altering an existing workspace",
   assert.equal(isValidBackupData({...example, entries: [{...example.entries[0], date: "2028-02-29"}]}), true, "valid leap day");
   assert.equal(isValidBackupData({...example, apps: [{...example.apps[0], startDate: "2028-02-29"}]}), true);
 });
+
+
+test("optional calendar dates accept legacy empty values but reject malformed falsy values", () => {
+  for (const field of ["startDate", "endDate"]) {
+    for (const value of [false, 0, true, 1, {}, []]) {
+      assert.equal(isValidBackupData({...example, apps: [{...example.apps[0], [field]: value}]}), false, `${field}: ${JSON.stringify(value)}`);
+    }
+    for (const value of ["", null, undefined, "2028-02-29"]) {
+      assert.equal(isValidBackupData({...example, apps: [{...example.apps[0], [field]: value}]}), true, `${field}: ${JSON.stringify(value)}`);
+    }
+  }
+});
