@@ -10,6 +10,9 @@ const validDate = (value) => {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
 
+// Preserve legacy absent, null and empty-string dates, not malformed false/zero values.
+const optionalDate = (value) => value === null || value === undefined || value === "" || validDate(value);
+
 export function isValidBackupData(data) {
   if (!isObject(data)) return false;
   const fields = ["apps", "entries", "team", "programTitle", "contingency", "hoursPerDay"];
@@ -19,8 +22,8 @@ export function isValidBackupData(data) {
     && (!("source" in app) || typeof app.source === "string")
     && (!("testerEstimates" in app) || (isObject(app.testerEstimates) &&
       Object.values(app.testerEstimates).every(finiteNumber)))
-    && (!("startDate" in app) || !app.startDate || validDate(app.startDate))
-    && (!("endDate" in app) || !app.endDate || validDate(app.endDate))))) return false;
+    && (!("startDate" in app) || optionalDate(app.startDate))
+    && (!("endDate" in app) || optionalDate(app.endDate))))) return false;
   if ("entries" in data && (!Array.isArray(data.entries) || !data.entries.every((entry) =>
     isObject(entry) && typeof entry.id === "string" && typeof entry.appId === "string"
     && typeof entry.activity === "string" && typeof entry.tester === "string"
